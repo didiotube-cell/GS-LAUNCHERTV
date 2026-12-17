@@ -29,7 +29,7 @@ class AppRepository(private val context: Context) {
             .filter { it.activityInfo.packageName != context.packageName }
             .distinctBy { it.activityInfo.packageName }
             .map {
-                val drawable = runCatching { it.loadBanner(pm) ?: it.loadIcon(pm) }.getOrNull()
+                val drawable = runCatching { it.activityInfo.loadBanner(pm) ?: it.loadIcon(pm) }.getOrNull()
                 AppInfo(
                     label = it.loadLabel(pm).toString(),
                     packageName = it.activityInfo.packageName,
