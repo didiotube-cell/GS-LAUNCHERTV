@@ -13,6 +13,17 @@ data class Channel(
     val progress: Float = 0.4f
 )
 
+/** Jogo da faixa "JOGOS DE HOJE". [hora] no formato HH:mm (Brasília). */
+data class JogoHoje(
+    val id: String,
+    val hora: String,
+    val aoVivo: Boolean,
+    val statusTexto: String,
+    val confrontos: String,
+    val campeonato: String,
+    val canal: String
+)
+
 data class Category(val id: String, val name: String)
 
 data class RecentItem(

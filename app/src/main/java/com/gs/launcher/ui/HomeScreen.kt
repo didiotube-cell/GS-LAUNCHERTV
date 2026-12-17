@@ -17,7 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.gs.launcher.data.AppInfo
 import com.gs.launcher.data.applyPrefs
-import com.gs.launcher.data.SampleGamesRepository
+import com.gs.launcher.data.JogoHoje
+import com.gs.launcher.data.JogosRepository
 import com.gs.launcher.data.Prefs
 import com.gs.launcher.ui.theme.GsColors
 import kotlinx.coroutines.delay
@@ -44,9 +45,8 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     var appsRev by remember { mutableIntStateOf(0) }
     val shownApps = remember(apps, appsRev) { applyPrefs(apps, prefs) }
-    // Troque por uma implementação de GamesRepository que chame sua API
-    var games by remember { mutableStateOf(emptyList<com.gs.launcher.data.Game>()) }
-    LaunchedEffect(Unit) { games = SampleGamesRepository().today() }
+    var jogos by remember { mutableStateOf(emptyList<JogoHoje>()) }
+    LaunchedEffect(Unit) { jogos = JogosRepository.hoje() }
 
     // Ao abrir: retoma o último canal e atualiza a lista
     LaunchedEffect(Unit) { controller.load() }
@@ -91,8 +91,10 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth().weight(1f)
                         )
                         AppsRow(shownApps, onAppClick, onSeeAll = {}, onChooseApps = {})
-                        GamesRow(games, onClick = { g ->
-                            controller.channels.firstOrNull { it.name.equals(g.channel, ignoreCase = true) }
+                        RecentsRow(jogos, onClick = { g ->
+                            // "Canal GOAT / BandSports" -> tenta cada nome na lista de canais
+                            val nomes = g.canal.split("/").map { it.trim().removePrefix("Canal ").trim() }
+                            controller.channels.firstOrNull { ch -> nomes.any { ch.name.contains(it, ignoreCase = true) } }
                                 ?.let { controller.play(it) }
                         })
                     }
@@ -101,6 +103,7 @@ fun HomeScreen(
                         allApps = apps, prefs = prefs,
                         onChanged = { appsRev++ },
                         onSetDefault = onSetDefault,
+                        onXtream = { showXtream = true },
                         onClose = { tab = 0 },
                         modifier = Modifier.fillMaxWidth().weight(1f)
                     )

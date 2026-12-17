@@ -44,6 +44,7 @@ fun PersonalizeTab(
     prefs: Prefs,
     onChanged: () -> Unit,
     onSetDefault: () -> Unit,
+    onXtream: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -107,7 +108,9 @@ fun PersonalizeTab(
             }.setNegativeButton("Cancelar", null).show()
     }
 
-    val entries: List<Entry> = if (sel == null) emptyList() else listOf(
+    val xtream = Entry("Lista Xtream Codes...") { onXtream() }
+    val entries: List<Entry> = if (sel == null) listOf(xtream, Entry("Fechar") { moving = false; onClose() }) else listOf(
+        xtream,
         Entry("Imagem do ícone...") { pickKind = "icon"; picker.launch(arrayOf("image/*")) },
         Entry("Banner (foto ou vídeo)...") { pickKind = "banner"; picker.launch(arrayOf("image/*", "video/*")) },
         Entry("Renomear app...") { ask("Renomear app", prefs.appName(sel.packageName) ?: sel.label, "Nome") { prefs.setAppText('n', sel.packageName, it); changed() } },

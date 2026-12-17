@@ -9,28 +9,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
-import coil.compose.AsyncImage
-import com.gs.launcher.data.Channel
-import com.gs.launcher.data.SampleData
+import com.gs.launcher.data.JogoHoje
 import com.gs.launcher.ui.components.GsFocusSurface
 import com.gs.launcher.ui.theme.GsColors
 
+private val Vermelho = Color(0xFFD32F2F)
+private val CardVivo = Color(0xFF2A1717)
+private val CardNormal = Color(0xFF1C1A14)
+
+/** Faixa "JOGOS DE HOJE • AO VIVO E PROGRAMAÇÃO" (substitui a antiga lista de recentes). */
 @Composable
-fun RecentsRow(recents: List<Channel>, onClick: (Channel) -> Unit, modifier: Modifier = Modifier) {
+fun RecentsRow(jogos: List<JogoHoje>, onClick: (JogoHoje) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically) {
-            Text("CONTINUAR ASSISTINDO / RECENTES", color = GsColors.TextSecond,
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("JOGOS DE HOJE • AO VIVO E PROGRAMAÇÃO", color = GsColors.TextSecond,
                 fontSize = 13.sp, fontWeight = FontWeight.Bold)
-            Text("OK Tela cheia    ▲▼ Trocar canal    MENU Lista de canais",
-                color = GsColors.TextSecond, fontSize = 11.sp, maxLines = 1,
+            Text("OK Assistir    ◀▶ Navegar", color = GsColors.TextSecond, fontSize = 11.sp, maxLines = 1,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0x66000000))
                     .padding(horizontal = 12.dp, vertical = 3.dp))
         }
@@ -39,39 +43,35 @@ fun RecentsRow(recents: List<Channel>, onClick: (Channel) -> Unit, modifier: Mod
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)
         ) {
-            if (recents.isEmpty()) {
-                items(SampleData.recents, key = { it.title }) { r ->
-                    RecentCard(r.title, r.color, null, r.progress) { }
-                }
-            } else {
-                items(recents, key = { it.streamId }) { ch ->
-                    val hue = (((ch.streamId * 47) % 360) + 360) % 360
-                    RecentCard(ch.name, Color.hsv(hue.toFloat(), 0.5f, 0.45f), ch.iconUrl, null) { onClick(ch) }
-                }
-            }
+            items(jogos, key = { it.id }) { j -> JogoCard(j) { onClick(j) } }
         }
     }
 }
 
 @Composable
-private fun RecentCard(title: String, color: Color, iconUrl: String?, progress: Float?, onClick: () -> Unit) {
-    GsFocusSurface(onClick = onClick, modifier = Modifier.size(224.dp, 92.dp)) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(color, Color(0xFF0E0E10)))))
-        if (iconUrl != null) {
-            AsyncImage(model = iconUrl, contentDescription = null, contentScale = ContentScale.Fit,
-                modifier = Modifier.align(Alignment.Center).size(52.dp))
-        }
+private fun JogoCard(j: JogoHoje, onClick: () -> Unit) {
+    // Cor sólida (sem gradiente/sombra/blur) para rolar leve; o destaque dourado vem do GsFocusSurface.
+    GsFocusSurface(onClick = onClick, modifier = Modifier.size(280.dp, 104.dp)) {
+        Box(Modifier.fillMaxSize().background(if (j.aoVivo) CardVivo else CardNormal))
         Column(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                .background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000))))
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+            Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Text(title, color = GsColors.TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            if (progress != null) {
-                Spacer(Modifier.height(4.dp))
-                Box(Modifier.fillMaxWidth().height(3.dp).background(GsColors.TextSecond.copy(alpha = .4f))) {
-                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(GsColors.Live))
-                }
+            Text(
+                if (j.aoVivo) "● ${j.statusTexto}" else j.statusTexto,
+                color = if (j.aoVivo) Color.White else Color(0xFF1A1200),
+                fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.clip(RoundedCornerShape(50))
+                    .background(if (j.aoVivo) Vermelho else GsColors.Gold)
+                    .padding(horizontal = 8.dp, vertical = 2.dp)
+            )
+            Text(j.confrontos, color = GsColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column {
+                Text(j.campeonato, color = GsColors.TextSecond, fontSize = 11.sp, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
+                Text("Canal: ${j.canal}", color = GsColors.Gold, fontSize = 11.sp, maxLines = 1,
+                    fontWeight = FontWeight.Medium, overflow = TextOverflow.Ellipsis)
             }
         }
     }

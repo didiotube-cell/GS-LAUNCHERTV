@@ -2,8 +2,22 @@ package com.gs.launcher.data
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.LruCache
 import android.net.Uri
+
+/** Cache em memória (máx. ~6 MB) dos ícones/banners personalizados: evita decodificar de novo a cada recomposição. */
+private object BmpCache {
+    private val c = object : LruCache<String, Bitmap>(6 * 1024 * 1024) {
+        override fun sizeOf(k: String, v: Bitmap) = v.byteCount
+    }
+    fun get(path: String): Bitmap? {
+        val f = java.io.File(path)
+        val key = path + f.lastModified()
+        return c.get(key) ?: runCatching { BitmapFactory.decodeFile(path) }.getOrNull()?.also { c.put(key, it) }
+    }
+}
 
 /** Aplica nome, textos, ícone/banner, ocultos e ordem salvos em [Prefs] sobre a lista do [AppRepository]. */
 fun applyPrefs(apps: List<AppInfo>, prefs: Prefs, includeHidden: Boolean = false): List<AppInfo> {
@@ -13,8 +27,8 @@ fun applyPrefs(apps: List<AppInfo>, prefs: Prefs, includeHidden: Boolean = false
         .filter { includeHidden || it.packageName !in hidden }
         .map { a ->
             val p = a.packageName
-            val banner = prefs.customImage("banner", p)?.let { runCatching { BitmapFactory.decodeFile(it) }.getOrNull() }
-            val icon = prefs.customImage("icon", p)?.let { runCatching { BitmapFactory.decodeFile(it) }.getOrNull() }
+            val banner = prefs.customImage("banner", p)?.let { BmpCache.get(it) }
+            val icon = prefs.customImage("icon", p)?.let { BmpCache.get(it) }
             a.copy(
                 label = prefs.appName(p) ?: a.label,
                 description = prefs.appDesc(p).orEmpty(),
