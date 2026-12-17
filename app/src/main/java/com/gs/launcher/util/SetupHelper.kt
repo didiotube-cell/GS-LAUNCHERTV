@@ -88,4 +88,14 @@ object SetupHelper {
         try { ctx.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         catch (_: Exception) { }
     }
+
+    /** Tela de informações/permissões do app. */
+    fun openAppPermissions(ctx: Context, pkg: String) {
+        try {
+            ctx.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:$pkg"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) { openAndroidSettings(ctx) }
+    }
 }

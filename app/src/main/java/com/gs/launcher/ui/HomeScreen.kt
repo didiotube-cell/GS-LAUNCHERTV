@@ -16,6 +16,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.gs.launcher.data.AppInfo
+import com.gs.launcher.data.applyPrefs
 import com.gs.launcher.data.SampleGamesRepository
 import com.gs.launcher.data.Prefs
 import com.gs.launcher.ui.theme.GsColors
@@ -41,6 +42,8 @@ fun HomeScreen(
     var showXtream by remember { mutableStateOf(false) }
     val previewFocus = remember { FocusRequester() }
     val scope = rememberCoroutineScope()
+    var appsRev by remember { mutableIntStateOf(0) }
+    val shownApps = remember(apps, appsRev) { applyPrefs(apps, prefs) }
     // Troque por uma implementação de GamesRepository que chame sua API
     var games by remember { mutableStateOf(emptyList<com.gs.launcher.data.Game>()) }
     LaunchedEffect(Unit) { games = SampleGamesRepository().today() }
@@ -87,14 +90,20 @@ fun HomeScreen(
                             onOpenPicker = { if (controller.channels.isNotEmpty()) showPicker = true },
                             modifier = Modifier.fillMaxWidth().weight(1f)
                         )
-                        AppsRow(apps, onAppClick, onSeeAll = {}, onChooseApps = {})
+                        AppsRow(shownApps, onAppClick, onSeeAll = {}, onChooseApps = {})
                         GamesRow(games, onClick = { g ->
                             controller.channels.firstOrNull { it.name.equals(g.channel, ignoreCase = true) }
                                 ?.let { controller.play(it) }
                         })
                     }
                     1 -> SettingsTab(onSetDefault, onEnableAccessibility, onOpenAndroidSettings)
-                    2 -> Text("Personalizar", color = GsColors.Gold)
+                    2 -> PersonalizeTab(
+                        allApps = apps, prefs = prefs,
+                        onChanged = { appsRev++ },
+                        onSetDefault = onSetDefault,
+                        onClose = { tab = 0 },
+                        modifier = Modifier.fillMaxWidth().weight(1f)
+                    )
                 }
             }
         }

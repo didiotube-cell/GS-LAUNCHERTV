@@ -10,7 +10,9 @@ data class AppInfo(
     val label: String,
     val packageName: String,
     val icon: Bitmap?,
-    val hasBanner: Boolean
+    val hasBanner: Boolean,
+    val description: String = "",
+    val topText: String = ""
 )
 
 class AppRepository(private val context: Context) {
