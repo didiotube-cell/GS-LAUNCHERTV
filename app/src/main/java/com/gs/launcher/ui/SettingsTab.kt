@@ -38,7 +38,7 @@ fun SettingsTab(
             null, "ABRIR", onOpenAndroidSettings)
         Text("Dica: para ativar a acessibilidade sem abrir menus, rode uma vez no PC:\n" +
             "adb shell pm grant com.gs.launcher android.permission.WRITE_SECURE_SETTINGS",
-            color = GsColors.TextSecond, fontSize = 11.sp)
+            color = GsColors.TextSecond, fontSize = 13.sp)
     }
 }
 
@@ -47,16 +47,16 @@ private fun SettingRow(title: String, desc: String, active: Boolean?, action: St
     GsFocusSurface(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(title, color = GsColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text(desc, color = GsColors.TextSecond, fontSize = 12.sp)
+                Text(title, color = GsColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(desc, color = GsColors.TextSecond, fontSize = 14.sp)
             }
             if (active != null) {
                 Text(if (active) "ATIVO" else "INATIVO",
                     color = if (active) Color(0xFF4CAF50) else GsColors.TextSecond,
-                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 16.dp))
             }
-            Text(action, color = GsColors.Gold, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(action, color = GsColors.Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

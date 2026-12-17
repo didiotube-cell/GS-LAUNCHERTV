@@ -26,6 +26,10 @@ class Prefs(context: Context) {
         get() = sp.getString("last_name", "") ?: ""
         set(v) = sp.edit().putString("last_name", v).apply()
 
+    var recentsJson: String
+        get() = sp.getString("recents", "[]") ?: "[]"
+        set(v) = sp.edit().putString("recents", v).apply()
+
     val hasXtream: Boolean
         get() = server.isNotBlank() && user.isNotBlank() && pass.isNotBlank()
 

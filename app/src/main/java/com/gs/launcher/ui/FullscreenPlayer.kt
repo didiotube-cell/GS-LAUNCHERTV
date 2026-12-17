@@ -44,7 +44,7 @@ fun FullscreenPlayer(controller: LiveController) {
             controller.current?.let { ch ->
                 Text(
                     (if (ch.number > 0) "${ch.number}  " else "") + ch.name,
-                    color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                    color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.align(Alignment.BottomStart).padding(40.dp)
                         .clip(RoundedCornerShape(10.dp)).background(Color(0xAA000000))
                         .padding(horizontal = 16.dp, vertical = 8.dp)

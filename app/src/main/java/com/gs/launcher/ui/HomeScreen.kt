@@ -8,11 +8,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import com.gs.launcher.data.AppInfo
 import com.gs.launcher.data.Prefs
-import com.gs.launcher.data.SampleData
 import com.gs.launcher.ui.theme.GsColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -52,15 +56,22 @@ fun HomeScreen(
 
     BackHandler(enabled = fullscreen) { fullscreen = false }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier.fillMaxSize().onPreviewKeyEvent { ev ->
+            // Tecla MENU do controle abre a lista de canais
+            if (ev.type == KeyEventType.KeyDown && ev.key == Key.Menu && controller.channels.isNotEmpty()) {
+                showPicker = true; true
+            } else false
+        }
+    ) {
         if (fullscreen) {
             FullscreenPlayer(controller)
         } else {
             Column(
                 Modifier.fillMaxSize()
                     .background(Brush.verticalGradient(listOf(GsColors.Bg, Color(0xFF17130A))))
-                    .padding(horizontal = 48.dp, vertical = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+                    .padding(start = 48.dp, end = 48.dp, top = 20.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Header(tab, { tab = it }, dateText, timeText, onSecret = { showXtream = true })
 
@@ -73,7 +84,7 @@ fun HomeScreen(
                             modifier = Modifier.fillMaxWidth().weight(1f)
                         )
                         AppsRow(apps, onAppClick, onSeeAll = {}, onChooseApps = {})
-                        RecentsRow(SampleData.recents)
+                        RecentsRow(controller.recents, onClick = { controller.play(it) })
                     }
                     1 -> SettingsTab(onSetDefault, onEnableAccessibility, onOpenAndroidSettings)
                     2 -> Text("Personalizar", color = GsColors.Gold)

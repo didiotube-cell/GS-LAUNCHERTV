@@ -57,9 +57,9 @@ fun XtreamDialog(
             Modifier.width(560.dp).clip(RoundedCornerShape(20.dp)).background(Color(0xFF16161A)).padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Lista Xtream Codes", color = GsColors.Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Lista Xtream Codes", color = GsColors.Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text("Preencha os campos ou cole o link M3U completo (get.php?username=…&password=…) no campo Servidor.",
-                color = GsColors.TextSecond, fontSize = 12.sp)
+                color = GsColors.TextSecond, fontSize = 14.sp)
             OutlinedTextField(server, { server = it }, singleLine = true, colors = colors,
                 label = { M3Text("Servidor (http://host:porta)") },
                 modifier = Modifier.fillMaxWidth().focusRequester(first))

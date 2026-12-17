@@ -12,6 +12,7 @@ import com.gs.launcher.data.Prefs
 import com.gs.launcher.data.XtreamRepository
 import com.gs.launcher.ui.HomeScreen
 import com.gs.launcher.ui.LiveController
+import com.gs.launcher.ui.theme.FixedCanvas
 import com.gs.launcher.ui.theme.GsTheme
 import com.gs.launcher.util.SetupHelper
 import com.gs.launcher.util.rememberClock
@@ -29,6 +30,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             GsTheme {
+              FixedCanvas {
                 val clock = rememberClock()
                 var apps by remember { mutableStateOf(repo.loadCached()) }
 
@@ -47,13 +49,14 @@ class MainActivity : ComponentActivity() {
                     homeSignal = homeSignal,
                     controller = controller,
                     prefs = prefs,
-                    onAppClick = { repo.launch(this, it) },
-                    onSetDefault = { SetupHelper.requestDefaultLauncher(this) },
+                    onAppClick = { repo.launch(this@MainActivity, it) },
+                    onSetDefault = { SetupHelper.requestDefaultLauncher(this@MainActivity) },
                     onEnableAccessibility = {
-                        if (!SetupHelper.enableAccessibilityAuto(this)) SetupHelper.openAccessibilitySettings(this)
+                        if (!SetupHelper.enableAccessibilityAuto(this@MainActivity)) SetupHelper.openAccessibilitySettings(this@MainActivity)
                     },
-                    onOpenAndroidSettings = { SetupHelper.openAndroidSettings(this) }
+                    onOpenAndroidSettings = { SetupHelper.openAndroidSettings(this@MainActivity) }
                 )
+              }
             }
         }
     }

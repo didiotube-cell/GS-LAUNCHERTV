@@ -9,7 +9,8 @@ import androidx.core.graphics.drawable.toBitmap
 data class AppInfo(
     val label: String,
     val packageName: String,
-    val icon: Bitmap?
+    val icon: Bitmap?,
+    val hasBanner: Boolean
 )
 
 class AppRepository(private val context: Context) {
@@ -29,11 +30,18 @@ class AppRepository(private val context: Context) {
             .filter { it.activityInfo.packageName != context.packageName }
             .distinctBy { it.activityInfo.packageName }
             .map {
-                val drawable = runCatching { it.activityInfo.loadBanner(pm) ?: it.loadIcon(pm) }.getOrNull()
+                val banner = runCatching { it.activityInfo.loadBanner(pm) }.getOrNull()
+                val drawable = banner ?: runCatching { it.loadIcon(pm) }.getOrNull()
+                val bmp = drawable?.let { d ->
+                    runCatching {
+                        if (banner != null) d.toBitmap(320, 180) else d.toBitmap(128, 128)
+                    }.getOrNull()
+                }
                 AppInfo(
                     label = it.loadLabel(pm).toString(),
                     packageName = it.activityInfo.packageName,
-                    icon = drawable?.let { d -> runCatching { d.toBitmap(160, 90) }.getOrNull() }
+                    icon = bmp,
+                    hasBanner = banner != null && bmp != null
                 )
             }
             .sortedBy { it.label.lowercase() }

@@ -44,27 +44,27 @@ fun ChannelPicker(
         ) {
             LazyColumn(Modifier.width(260.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
-                    Text("CATEGORIAS", color = GsColors.TextSecond, fontSize = 12.sp,
+                    Text("CATEGORIAS", color = GsColors.TextSecond, fontSize = 14.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
                 }
                 item {
                     GsFocusSurface(onClick = { cat = null }, selected = cat == null,
                         modifier = Modifier.fillMaxWidth().focusRequester(firstFocus)) {
-                        Text("Todos (${all.size})", color = GsColors.TextPrimary, fontSize = 14.sp,
+                        Text("Todos (${all.size})", color = GsColors.TextPrimary, fontSize = 16.sp,
                             modifier = Modifier.padding(12.dp))
                     }
                 }
                 items(controller.categories, key = { it.id }) { c ->
                     GsFocusSurface(onClick = { cat = c.id }, selected = cat == c.id,
                         modifier = Modifier.fillMaxWidth()) {
-                        Text(c.name, color = GsColors.TextPrimary, fontSize = 14.sp, maxLines = 1,
+                        Text(c.name, color = GsColors.TextPrimary, fontSize = 16.sp, maxLines = 1,
                             modifier = Modifier.padding(12.dp))
                     }
                 }
             }
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 item {
-                    Text("CANAIS", color = GsColors.TextSecond, fontSize = 12.sp,
+                    Text("CANAIS", color = GsColors.TextSecond, fontSize = 14.sp,
                         fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 6.dp))
                 }
                 items(filtered, key = { it.streamId }) { ch ->
@@ -74,12 +74,12 @@ fun ChannelPicker(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${ch.number}", color = GsColors.TextSecond, fontSize = 13.sp,
+                            Text("${ch.number}", color = GsColors.TextSecond, fontSize = 15.sp,
                                 modifier = Modifier.width(52.dp))
                             AsyncImage(model = ch.iconUrl, contentDescription = null,
                                 modifier = Modifier.size(32.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text(ch.name, color = GsColors.TextPrimary, fontSize = 14.sp, maxLines = 1)
+                            Text(ch.name, color = GsColors.TextPrimary, fontSize = 16.sp, maxLines = 1)
                         }
                     }
                 }
